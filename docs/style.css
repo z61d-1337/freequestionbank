@@ -2,6 +2,14 @@
    apple.com web design tokens — values measured from apple.com stylesheets
    and computed styles (2026). Breakpoints: >=1069 / 735-1068 / <=734.
    ========================================================================== */
+@font-face {
+  font-family: "InterVariable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+
 :root {
   /* Dark only theme */
   color-scheme: dark;
@@ -35,7 +43,7 @@
 
   /* Type (SF Pro on Apple devices via system stack, Inter elsewhere) */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-          "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+          "InterVariable", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
@@ -61,6 +69,7 @@ body {
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 a:focus-visible {
@@ -497,7 +506,7 @@ h1 {
 /* Directory columns */
 .footer-columns {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
   padding: 20px 0 18px;
   border-bottom: 1px solid var(--footer-rule);
@@ -666,6 +675,62 @@ h1 {
 }
 
 /* Dark only — there is no light theme. */
+
+/* --------------------------------------------------------------------------
+   Forced colors (Windows High Contrast) — system-color pairings
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .globalnav {
+    border: 1px solid CanvasText;
+  }
+
+  .mark {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .pill-primary {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border: 1px solid Highlight;
+  }
+
+  .pill-secondary {
+    border-color: LinkText;
+    color: LinkText;
+  }
+
+  .tile {
+    border: 1px solid CanvasText;
+  }
+
+  a:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Hero drifts up and fades as you scroll away (native scroll timeline) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes hero-drift {
+      to {
+        transform: translateY(-24px);
+        opacity: 0.3;
+      }
+    }
+
+    .hero {
+      animation-name: hero-drift;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 600px;
+    }
+  }
+}
 
 /* --------------------------------------------------------------------------
    Print — paper output without the stage chrome

@@ -164,10 +164,11 @@ a:focus-visible {
 
 h1 {
   margin: 0;
-  font-size: 56px;
+  /* hero-display token, measured: 80px / 600 / 1.05 / -1.2px */
+  font-size: 80px;
   font-weight: 600;
-  line-height: 60px;
-  letter-spacing: -0.28px;
+  line-height: 84px;
+  letter-spacing: -1.2px;
   text-wrap: balance;
   /* Apple's metallic gradient headline treatment on dark heroes */
   background: linear-gradient(180deg, #ffffff 35%, #a1a1a6 100%);
@@ -223,6 +224,7 @@ h1 {
 }
 
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -231,6 +233,14 @@ h1 {
   background: var(--parchment);
   overflow: hidden;
   text-align: center;
+}
+
+/* Whole-tile click target, Apple's tile-link pattern.
+   The pill CTAs sit above it and stay primary. */
+.tile-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 /* Quiet checkerboard rhythm between the graphite tile tones */
@@ -255,6 +265,8 @@ h1 {
 }
 
 .ctas {
+  position: relative;
+  z-index: 2;
   display: flex;
   gap: 16px;
   margin-top: 18px;
@@ -316,6 +328,32 @@ h1 {
 }
 
 /* --------------------------------------------------------------------------
+   Scroll-driven tile entrance — native CSS view timeline (Safari 19+),
+   the same mechanism Apple product pages use. Progressive enhancement:
+   browsers without it simply show the tiles statically.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes tile-in {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tile {
+      animation: tile-in 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
    Footer — parchment, legal 12/16, alpha-black text, container 980px
    -------------------------------------------------------------------------- */
 .footer {
@@ -342,9 +380,9 @@ h1 {
    -------------------------------------------------------------------------- */
 @media (max-width: 1068px) {
   h1 {
-    font-size: 48px;
-    line-height: 52px;
-    letter-spacing: -0.144px;
+    font-size: 56px;
+    line-height: 60px;
+    letter-spacing: -0.28px;
   }
 
   .sub {
@@ -378,9 +416,9 @@ h1 {
   }
 
   h1 {
-    font-size: 32px;
-    line-height: 36px;
-    letter-spacing: 0.064px;
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: 0;
   }
 
   .sub {

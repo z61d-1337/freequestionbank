@@ -186,8 +186,8 @@ html {
 .hero {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  min-height: 560px;
+  justify-content: center;
+  min-height: 692px;
   padding: 116px 24px 88px;
   background: var(--white);
   text-align: center;
@@ -292,8 +292,6 @@ h1 {
   background: var(--parchment);
   overflow: hidden;
   text-align: center;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 580px;
 }
 
 /* Whole-tile click target, Apple's tile-link pattern.
@@ -312,28 +310,14 @@ h1 {
 /* Featured tile — full-width hero band (Apple homepage rhythm) */
 .tile--featured {
   grid-column: 1 / -1;
-  margin-inline: -12px;
   min-height: 692px;
-  padding: 56px 52px 0;
-  background: #000000;
-  contain-intrinsic-size: auto 692px;
-}
-
-.tile--featured:nth-child(even) {
-  background: #000000;
+  padding: 56px 40px 0;
 }
 
 .tile--featured h2 {
   font-size: 56px;
   line-height: 60px;
   letter-spacing: -0.28px;
-}
-
-.tile--featured .meta {
-  color: var(--ink);
-  font-size: 28px;
-  line-height: 32px;
-  letter-spacing: 0.196px;
 }
 
 .tile--featured .shot {
@@ -353,9 +337,9 @@ h1 {
 .meta {
   margin: 8px 0 0;
   color: var(--ink-2);
-  font-size: 21px;
+  font-size: 17px;
   line-height: 25px;
-  letter-spacing: 0.011em;
+  letter-spacing: -0.374px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -461,25 +445,12 @@ h1 {
   width: 100%;
   margin-top: auto;
   padding-top: 36px;
-  transition: transform 160ms var(--ease);
-}
-
-/* Quiet press feedback on the whole tile */
-.tile:active .shot-wrap {
-  transform: scale(0.99);
 }
 
 .shot {
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* Pair tiles: identical image boxes so baselines align across formats */
-.tile:not(.tile--featured) .shot {
-  height: min(38vw, 300px);
-  object-fit: cover;
-  object-position: center top;
 }
 
 /* --------------------------------------------------------------------------
@@ -520,7 +491,7 @@ h1 {
       }
     }
 
-    .tile .shot {
+    .tile--featured .shot {
       transform-origin: center bottom;
       animation: feat-settle 1ms linear both;
       animation-timeline: view();
@@ -660,7 +631,7 @@ h1 {
   }
 
   .hero {
-    min-height: 520px;
+    min-height: 600px;
   }
 
   .tile {
@@ -676,19 +647,12 @@ h1 {
 
   .tile--featured {
     min-height: 600px;
-    padding: 52px 40px 0;
   }
 
   .tile--featured h2 {
     font-size: 48px;
     line-height: 52px;
     letter-spacing: -0.144px;
-  }
-
-  .tile--featured .meta {
-    font-size: 24px;
-    line-height: 28px;
-    letter-spacing: 0.216px;
   }
 }
 
@@ -743,7 +707,6 @@ h1 {
 
   .tile--featured {
     min-height: 0;
-    margin-inline: 0;
     padding: 44px 24px 0;
   }
 
@@ -751,12 +714,6 @@ h1 {
     font-size: 32px;
     line-height: 36px;
     letter-spacing: 0.064px;
-  }
-
-  .tile--featured .meta {
-    font-size: 21px;
-    line-height: 25px;
-    letter-spacing: 0.231px;
   }
 
   .footer-columns {
@@ -787,14 +744,6 @@ h1 {
 
   .hero > * {
     animation: none;
-  }
-
-  .tile .shot-wrap {
-    transition: none;
-  }
-
-  .tile:active .shot-wrap {
-    transform: none;
   }
 }
 

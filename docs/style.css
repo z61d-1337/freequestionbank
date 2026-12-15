@@ -29,7 +29,7 @@
   --link-dark: #2997ff;
 
   /* Nav */
-  --nav-bg: rgba(22, 22, 23, 0.8);
+  --nav-bg: rgba(22, 22, 23, 0.72);
   --nav-text: rgba(255, 255, 255, 0.8);
   --nav-text-hover: #ffffff;
 
@@ -46,7 +46,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 56px;
+  scroll-padding-top: 76px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -77,9 +77,14 @@ a:focus-visible {
    Global nav — 44px, translucent fog, content max-width 1024px
    -------------------------------------------------------------------------- */
 .globalnav {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1024px, calc(100% - 24px));
   z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 980px;
   background: var(--nav-bg);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
@@ -90,7 +95,7 @@ a:focus-visible {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   max-width: 1024px;
-  height: 44px;
+  height: 48px;
   margin: 0 auto;
   padding: 0 22px;
 }
@@ -119,7 +124,7 @@ a:focus-visible {
 .globalnav-links a {
   display: inline-flex;
   align-items: center;
-  height: 44px;
+  height: 48px;
   padding: 0 8px;
   color: var(--nav-text);
   font-size: 12px;
@@ -133,12 +138,40 @@ a:focus-visible {
   color: var(--nav-text-hover);
 }
 
+/* Persistent primary action, Apple's local-nav Buy-pill pattern */
+.nav-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 15px;
+  border-radius: 980px;
+  background: var(--action);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.28572;
+  letter-spacing: -0.224px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease), transform 100ms var(--ease);
+}
+
+.nav-cta:hover {
+  background: var(--action-hover);
+}
+
+.nav-cta:active {
+  background: var(--action-active);
+  transform: scale(0.97);
+}
+
 /* --------------------------------------------------------------------------
    Hero tile — full-bleed black band (Apple's dark hero stage)
    Desktop headline 56/60 -0.28px; subhead 28/32 +0.196px
    -------------------------------------------------------------------------- */
 .hero {
-  padding: 96px 24px 88px;
+  padding: 116px 24px 88px;
   background: var(--white);
   text-align: center;
 }
@@ -310,7 +343,7 @@ h1 {
 
 .pill-primary:active {
   background: var(--action-active);
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .pill-secondary {
@@ -324,7 +357,7 @@ h1 {
 }
 
 .pill-secondary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Large pill variant (hero): 44px tall, 11px 21px, 17px label */
@@ -334,6 +367,10 @@ h1 {
   font-size: 17px;
   line-height: 20px;
   letter-spacing: -0.374px;
+}
+
+.pill-large:active {
+  transform: scale(0.95);
 }
 
 .hero-ctas {
@@ -362,7 +399,7 @@ h1 {
 }
 
 .skip-link:focus {
-  top: 56px;
+  top: 72px;
 }
 
 /* Product shot: the actual first page, full width, resting on the bottom edge */
@@ -396,6 +433,28 @@ h1 {
       animation: tile-in 1ms linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
+    }
+  }
+}
+
+/* Floating nav deepens its glass fill as you scroll (native scroll timeline) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes nav-fill {
+      from {
+        background-color: rgba(22, 22, 23, 0.55);
+      }
+      to {
+        background-color: rgba(22, 22, 23, 0.88);
+      }
+    }
+
+    .globalnav {
+      animation-name: nav-fill;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
     }
   }
 }
@@ -537,7 +596,7 @@ h1 {
   }
 
   .hero {
-    padding: 52px 22px 56px;
+    padding: 104px 22px 56px;
   }
 
   h1 {
@@ -590,7 +649,8 @@ h1 {
   }
 
   .pill:active,
-  .pill-secondary:active {
+  .pill-secondary:active,
+  .nav-cta:active {
     transform: none;
   }
 

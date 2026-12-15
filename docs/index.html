@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,7 +21,7 @@
         <a href="#subjects">Subjects</a>
         <a href="#credits">Credits</a>
       </nav>
-      <a class="nav-cta" href="files/question-banks.zip" download>Download all</a>
+      <span class="globalnav-spacer" aria-hidden="true"></span>
     </div>
   </header>
 
@@ -49,7 +49,10 @@
             <a class="pill pill-primary" href="files/science.pdf" download>Download</a>
             <a class="pill pill-secondary" href="files/science.pdf">Open</a>
           </div>
-          <img class="shot" src="files/thumbs/science.jpg" width="1275" height="1023" alt="First page of the Science question bank" decoding="async">
+          <picture class="shot-wrap">
+            <source type="image/webp" srcset="files/thumbs/science-760.webp 760w, files/thumbs/science.webp 1275w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px">
+            <img class="shot" src="files/thumbs/science.jpg" srcset="files/thumbs/science-760.jpg 760w, files/thumbs/science.jpg 1275w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px" width="1275" height="1023" alt="First page of the Science question bank" decoding="async">
+          </picture>
         </li>
         <li class="tile">
           <a class="tile-link" href="files/social-science.pdf" aria-hidden="true" tabindex="-1"></a>
@@ -59,7 +62,10 @@
             <a class="pill pill-primary" href="files/social-science.pdf" download>Download</a>
             <a class="pill pill-secondary" href="files/social-science.pdf">Open</a>
           </div>
-          <img class="shot" src="files/thumbs/social-science.jpg" width="1275" height="1023" alt="First page of the Social Science question bank" decoding="async">
+          <picture class="shot-wrap">
+            <source type="image/webp" srcset="files/thumbs/social-science-760.webp 760w, files/thumbs/social-science.webp 1275w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px">
+            <img class="shot" src="files/thumbs/social-science.jpg" srcset="files/thumbs/social-science-760.jpg 760w, files/thumbs/social-science.jpg 1275w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px" width="1275" height="1023" alt="First page of the Social Science question bank" decoding="async">
+          </picture>
         </li>
         <li class="tile">
           <a class="tile-link" href="files/standard-maths.pdf" aria-hidden="true" tabindex="-1"></a>
@@ -69,7 +75,10 @@
             <a class="pill pill-primary" href="files/standard-maths.pdf" download>Download</a>
             <a class="pill pill-secondary" href="files/standard-maths.pdf">Open</a>
           </div>
-          <img class="shot" src="files/thumbs/standard-maths.jpg" width="1241" height="1088" alt="First page of the Mathematics question bank" decoding="async" loading="lazy">
+          <picture class="shot-wrap">
+            <source type="image/webp" srcset="files/thumbs/standard-maths-760.webp 760w, files/thumbs/standard-maths.webp 1241w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px">
+            <img class="shot" src="files/thumbs/standard-maths.jpg" srcset="files/thumbs/standard-maths-760.jpg 760w, files/thumbs/standard-maths.jpg 1241w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px" width="1241" height="1088" alt="First page of the Mathematics question bank" decoding="async" loading="lazy">
+          </picture>
         </li>
         <li class="tile">
           <a class="tile-link" href="files/gujarati-sl.pdf" aria-hidden="true" tabindex="-1"></a>
@@ -79,7 +88,10 @@
             <a class="pill pill-primary" href="files/gujarati-sl.pdf" download>Download</a>
             <a class="pill pill-secondary" href="files/gujarati-sl.pdf">Open</a>
           </div>
-          <img class="shot" src="files/thumbs/gujarati-sl.jpg" width="1241" height="1088" alt="First page of the Gujarati (SL) question bank" decoding="async" loading="lazy">
+          <picture class="shot-wrap">
+            <source type="image/webp" srcset="files/thumbs/gujarati-sl-760.webp 760w, files/thumbs/gujarati-sl.webp 1241w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px">
+            <img class="shot" src="files/thumbs/gujarati-sl.jpg" srcset="files/thumbs/gujarati-sl-760.jpg 760w, files/thumbs/gujarati-sl.jpg 1241w" sizes="(max-width: 734px) calc(100vw - 48px), (max-width: 1068px) calc(50vw - 68px), 700px" width="1241" height="1088" alt="First page of the Gujarati (SL) question bank" decoding="async" loading="lazy">
+          </picture>
         </li>
       </ul>
     </section>

@@ -282,6 +282,43 @@ h1 {
   list-style: none;
 }
 
+/* Stat strip — big number, quiet label (Apple highlight pattern) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 44px 22px 48px;
+  border-top: 1px solid var(--footer-rule);
+  border-bottom: 1px solid var(--footer-rule);
+}
+
+.stat {
+  padding: 0 12px;
+  text-align: center;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--footer-rule);
+}
+
+.stat-num {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 52px;
+  letter-spacing: -0.144px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 25px;
+  letter-spacing: -0.374px;
+}
+
 .tile {
   position: relative;
   display: flex;
@@ -305,6 +342,25 @@ h1 {
 /* Quiet checkerboard rhythm between the graphite tile tones */
 .tile:nth-child(even) {
   background: var(--tile-alt);
+}
+
+/* Featured tile — full-width hero band (Apple homepage rhythm) */
+.tile--featured {
+  grid-column: 1 / -1;
+  min-height: 692px;
+  padding: 56px 40px 0;
+}
+
+.tile--featured h2 {
+  font-size: 56px;
+  line-height: 60px;
+  letter-spacing: -0.28px;
+}
+
+.tile--featured .shot {
+  height: min(46vw, 520px);
+  object-fit: cover;
+  object-position: center top;
 }
 
 .tile h2 {
@@ -460,6 +516,27 @@ h1 {
   }
 }
 
+/* Featured imagery settles from a slight overscale as it enters */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes feat-settle {
+      from {
+        transform: scale(1.05);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .tile--featured .shot {
+      transform-origin: center bottom;
+      animation: feat-settle 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
 /* Floating nav deepens its glass fill as you scroll (native scroll timeline) */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
@@ -604,6 +681,16 @@ h1 {
     line-height: 36px;
     letter-spacing: 0.128px;
   }
+
+  .tile--featured {
+    min-height: 600px;
+  }
+
+  .tile--featured h2 {
+    font-size: 48px;
+    line-height: 52px;
+    letter-spacing: -0.144px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -653,6 +740,34 @@ h1 {
     font-size: 28px;
     line-height: 32px;
     letter-spacing: 0.196px;
+  }
+
+  .tile--featured {
+    min-height: 0;
+    padding: 44px 24px 0;
+  }
+
+  .tile--featured h2 {
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: 0.064px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 22px 40px;
+  }
+
+  .stat + .stat {
+    border-top: 1px solid var(--footer-rule);
+    border-left: none;
+    padding-top: 28px;
+  }
+
+  .stat-num {
+    font-size: 40px;
+    line-height: 44px;
   }
 
   .footer-columns {

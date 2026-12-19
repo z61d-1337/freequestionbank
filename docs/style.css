@@ -213,8 +213,12 @@ html {
   animation-delay: 120ms;
 }
 
+.hero .free-notice {
+  animation-delay: 200ms;
+}
+
 .hero .hero-ctas {
-  animation-delay: 240ms;
+  animation-delay: 320ms;
 }
 
 h1 {
@@ -239,6 +243,47 @@ h1 {
   font-weight: 400;
   line-height: 32px;
   letter-spacing: 0.196px;
+}
+
+.free-notice {
+  max-width: 660px;
+  margin: 22px auto 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.22px;
+  text-wrap: balance;
+  background: linear-gradient(
+    90deg,
+    #ff6b6b 0%,
+    #ffb347 18%,
+    #ffe66d 34%,
+    #4ee4a6 50%,
+    #4facfe 66%,
+    #b388ff 84%,
+    #ff6b6b 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes rainbow-shift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 220% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .free-notice {
+    animation: rise 900ms var(--spring) 200ms both, rainbow-shift 8s linear infinite;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -759,6 +804,12 @@ h1 {
   a:focus-visible {
     outline-color: Highlight;
   }
+
+  .free-notice {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
 }
 
 /* Hero drifts up and fades as you scroll away (native scroll timeline) */
@@ -826,7 +877,8 @@ h1 {
     color: #111111;
   }
 
-  h1 {
+  h1,
+  .free-notice {
     background: none;
     color: #111111;
     -webkit-text-fill-color: #111111;

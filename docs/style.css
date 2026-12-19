@@ -875,7 +875,7 @@ h1 {
 }
 
 /* --------------------------------------------------------------------------
-   Std. 10th / Std. 9th segmented switcher (zero-JS pure CSS radio tabs)
+   Std. 9 / 10 / 11 / 12 segmented switcher (zero-JS pure CSS radio tabs)
    -------------------------------------------------------------------------- */
 .class-radio {
   position: fixed;
@@ -886,8 +886,14 @@ h1 {
 }
 
 .only-9,
+.only-11,
+.only-12,
 .only-9-block,
-.grid-9 {
+.only-11-block,
+.only-12-block,
+.grid-9,
+.grid-11,
+.grid-12 {
   display: none;
 }
 
@@ -895,21 +901,41 @@ h1 {
 #std-9:checked ~ .globalnav .only-10,
 #std-9:checked ~ .footer .only-10,
 #std-9:checked ~ .footer .only-10-block,
-#std-9:checked ~ main .grid-10 {
+#std-9:checked ~ main .grid-10,
+#std-11:checked ~ main .only-10,
+#std-11:checked ~ .globalnav .only-10,
+#std-11:checked ~ .footer .only-10,
+#std-11:checked ~ .footer .only-10-block,
+#std-11:checked ~ main .grid-10,
+#std-12:checked ~ main .only-10,
+#std-12:checked ~ .globalnav .only-10,
+#std-12:checked ~ .footer .only-10,
+#std-12:checked ~ .footer .only-10-block,
+#std-12:checked ~ main .grid-10 {
   display: none;
 }
 
 #std-9:checked ~ main .only-9,
 #std-9:checked ~ .globalnav .only-9,
-#std-9:checked ~ .footer .only-9 {
+#std-9:checked ~ .footer .only-9,
+#std-11:checked ~ main .only-11,
+#std-11:checked ~ .globalnav .only-11,
+#std-11:checked ~ .footer .only-11,
+#std-12:checked ~ main .only-12,
+#std-12:checked ~ .globalnav .only-12,
+#std-12:checked ~ .footer .only-12 {
   display: inline;
 }
 
-#std-9:checked ~ .footer .only-9-block {
+#std-9:checked ~ .footer .only-9-block,
+#std-11:checked ~ .footer .only-11-block,
+#std-12:checked ~ .footer .only-12-block {
   display: block;
 }
 
-#std-9:checked ~ main .grid-9 {
+#std-9:checked ~ main .grid-9,
+#std-11:checked ~ main .grid-11,
+#std-12:checked ~ main .grid-12 {
   display: grid;
 }
 
@@ -925,14 +951,17 @@ h1 {
 }
 
 .nav-switch-opt {
-  padding: 4px 10px;
+  min-width: 28px;
+  padding: 5px 8px;
   border-radius: 980px;
   color: var(--nav-text);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
+  text-align: center;
   cursor: pointer;
   user-select: none;
+  font-variant-numeric: tabular-nums;
   transition: background-color 160ms var(--ease), color 160ms var(--ease);
 }
 
@@ -940,9 +969,11 @@ h1 {
   color: #ffffff;
 }
 
+#std-9:checked ~ .globalnav .nav-switch .opt-9,
 #std-10:checked ~ .globalnav .nav-switch .opt-10,
-#std-9:checked ~ .globalnav .nav-switch .opt-9 {
-  background: rgba(255, 255, 255, 0.18);
+#std-11:checked ~ .globalnav .nav-switch .opt-11,
+#std-12:checked ~ .globalnav .nav-switch .opt-12 {
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
@@ -951,6 +982,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   align-self: center;
+  flex-wrap: nowrap;
   gap: 4px;
   margin-top: 28px;
   padding: 4px;
@@ -963,17 +995,19 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 108px;
+  min-width: 82px;
   height: 36px;
-  padding: 0 20px;
+  padding: 0 18px;
   border-radius: 980px;
   color: var(--ink-2);
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.224px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
   transition: background-color 200ms var(--ease), color 200ms var(--ease);
 }
 
@@ -981,14 +1015,18 @@ h1 {
   color: var(--ink);
 }
 
+#std-9:checked ~ main .class-switch .opt-9,
 #std-10:checked ~ main .class-switch .opt-10,
-#std-9:checked ~ main .class-switch .opt-9 {
+#std-11:checked ~ main .class-switch .opt-11,
+#std-12:checked ~ main .class-switch .opt-12 {
   background: #f5f5f7;
   color: #000000;
 }
 
+#std-9:focus-visible ~ main .class-switch .opt-9,
 #std-10:focus-visible ~ main .class-switch .opt-10,
-#std-9:focus-visible ~ main .class-switch .opt-9 {
+#std-11:focus-visible ~ main .class-switch .opt-11,
+#std-12:focus-visible ~ main .class-switch .opt-12 {
   outline: 2px solid var(--action);
   outline-offset: 2px;
 }
@@ -1004,6 +1042,12 @@ h1 {
 
   .globalnav-links {
     justify-self: end;
+  }
+
+  .switch-opt {
+    min-width: 66px;
+    padding: 0 12px;
+    font-size: 13px;
   }
 }
 

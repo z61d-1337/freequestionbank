@@ -1,6 +1,7 @@
 /* ==========================================================================
-   apple.com web design tokens — values measured from apple.com stylesheets
-   and computed styles (2026). Breakpoints: >=1069 / 735-1068 / <=734.
+   Dark-only Apple Pro / WWDC25 Liquid Glass design system
+   Zero JavaScript, progressive CSS enhancements, full accessibility support.
+   Breakpoints: >=1069 / 735-1068 / <=734.
    ========================================================================== */
 @font-face {
   font-family: "InterVariable";
@@ -11,43 +12,46 @@
 }
 
 :root {
-  /* Dark only theme */
   color-scheme: dark;
 
-  /* Surfaces (canvas is black by default) */
-  --white: #000000;
-  --parchment: #161617;
-  --tile-alt: #1d1d1f;
-  --black: #000000;
-  --dark-surface: #161617;
+  /* Core dark surfaces (measured apple.com Pro dark scale) */
+  --canvas: #000000;
+  --surface: #111113;
+  --surface-elevated: #18181b;
+  --surface-footer: #0b0b0d;
 
-  /* Text */
+  /* Specular hairlines & borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --rim-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+
+  /* Text hierarchy */
   --ink: #f5f5f7;
-  --ink-2: #86868b;
-  --ink-3: #6e6e73;
+  --ink-2: #a1a1a6;
+  --ink-3: #86868b;
   --footer-text: rgba(255, 255, 255, 0.56);
-  --footer-strong: rgba(255, 255, 255, 0.8);
-  --footer-rule: rgba(255, 255, 255, 0.16);
+  --footer-strong: rgba(255, 255, 255, 0.86);
+  --footer-rule: rgba(255, 255, 255, 0.12);
 
-  /* Action */
+  /* Action accents */
   --action: #0071e3;
   --action-hover: #0077ed;
   --action-active: #006edb;
   --link: #2997ff;
-  --link-dark: #2997ff;
 
-  /* Nav */
-  --nav-bg: rgba(22, 22, 23, 0.72);
-  --nav-text: rgba(255, 255, 255, 0.8);
+  /* Liquid Glass nav */
+  --nav-bg: rgba(20, 20, 22, 0.68);
+  --nav-text: rgba(255, 255, 255, 0.78);
   --nav-text-hover: #ffffff;
 
-  /* Type (SF Pro on Apple devices via system stack, Inter elsewhere) */
+  /* Typography */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
           "InterVariable", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
+  /* Motion physics */
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-  /* Spring-approximating overshoot curve for entrances */
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-pro: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
 * {
@@ -56,37 +60,35 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 84px;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: #3a3a3d #000000;
 }
 
 body {
   margin: 0;
-  background: var(--white);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font);
   font-size: 17px;
-  line-height: 1.47059;          /* apple.com body */
-  letter-spacing: -0.374px;     /* apple.com body @17px */
+  line-height: 1.47059;
+  letter-spacing: -0.374px;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
 
 a:focus-visible {
-  outline: 2px solid var(--action);
-  outline-offset: 1px;
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 ::selection {
   background: var(--action);
   color: #ffffff;
-}
-
-/* Slim dark scrollbar, matching the stage */
-html {
-  scrollbar-color: #424245 #000000;
 }
 
 ::-webkit-scrollbar {
@@ -99,105 +101,158 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #424245;
+  background: #3a3a3d;
   border: 3px solid #000000;
   border-radius: 980px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6e6e73;
+  background: #5a5a5f;
 }
 
 /* --------------------------------------------------------------------------
-   Global nav — 44px, translucent fog, content max-width 1024px
+   Skip link
+   -------------------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 30;
+  padding: 10px 18px;
+  border-radius: 980px;
+  background: var(--action);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.28572;
+  letter-spacing: -0.224px;
+  text-decoration: none;
+  transition: top 180ms var(--ease-pro);
+}
+
+.skip-link:focus {
+  top: calc(76px + env(safe-area-inset-top, 0px));
+}
+
+/* --------------------------------------------------------------------------
+   Floating Liquid Glass capsule navigation
    -------------------------------------------------------------------------- */
 .globalnav {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top, 0px));
+  top: max(14px, env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
-  width: min(1024px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  z-index: 10;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  width: min(680px, calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  z-index: 20;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 980px;
   background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  /* Specular rim: light catches the top edge, shade settles at the bottom */
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  backdrop-filter: saturate(190%) blur(24px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
-    0 8px 32px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 12px 40px rgba(0, 0, 0, 0.55);
 }
 
 .globalnav-inner {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  max-width: 1024px;
   height: 48px;
-  margin: 0 auto;
-  padding: 0 22px;
+  padding: 0 10px 0 14px;
 }
 
 .mark {
   justify-self: start;
   display: grid;
   place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--white);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #c8c8cd 100%);
+  color: #000000;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
   text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 240ms var(--ease-pro);
+}
+
+.mark:hover {
+  transform: scale(1.06);
 }
 
 .globalnav-links {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 4px;
 }
 
 .globalnav-links a {
   display: inline-flex;
   align-items: center;
-  height: 48px;
-  padding: 0 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 980px;
   color: var(--nav-text);
-  font-size: 12px;
-  line-height: 1.33333;
-  letter-spacing: -0.12px;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: -0.1px;
   text-decoration: none;
-  transition: color 160ms var(--ease);
+  transition: color 180ms var(--ease), background-color 180ms var(--ease);
 }
 
 .globalnav-links a:hover {
   color: var(--nav-text-hover);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 /* --------------------------------------------------------------------------
-   Hero tile — full-bleed black band (Apple's dark hero stage)
-   Desktop headline 56/60 -0.28px; subhead 28/32 +0.196px
+   Hero stage — Apple keynote ambient studio lighting
    -------------------------------------------------------------------------- */
 .hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 692px;
-  padding: 116px 24px 88px;
-  background: var(--white);
+  align-items: center;
+  min-height: 620px;
+  padding: 124px 24px 80px;
+  background: var(--canvas);
   text-align: center;
+  overflow: hidden;
 }
 
-/* One quiet entrance on load — headline, tagline, actions in sequence */
+/* Oversized, ultra-subtle radial keynote spotlights */
+.hero-glow {
+  position: absolute;
+  inset: -120px -10% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 10%, rgba(72, 130, 235, 0.22) 0%, rgba(45, 70, 150, 0.08) 42%, transparent 72%),
+    radial-gradient(ellipse 40% 35% at 32% 38%, rgba(155, 95, 255, 0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 68% 38%, rgba(64, 200, 185, 0.09) 0%, transparent 70%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 920px;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -205,287 +260,388 @@ html {
   }
 }
 
-.hero > * {
-  animation: rise 900ms var(--spring) both;
+.hero-content > * {
+  animation: rise 900ms var(--ease-pro) both;
 }
 
-.hero .sub {
-  animation-delay: 120ms;
-}
-
-.hero .free-notice {
-  animation-delay: 200ms;
-}
-
-.hero .hero-ctas {
-  animation-delay: 320ms;
+.hero-eyebrow {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation-delay: 0ms;
 }
 
 h1 {
   margin: 0;
-  /* hero-display token, measured: 80px / 600 / 1.05 / -1.2px */
-  font-size: 80px;
-  font-weight: 600;
-  line-height: 84px;
-  letter-spacing: -1.2px;
+  font-size: clamp(46px, 8vw, 88px);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
   text-wrap: balance;
-  /* Apple's metallic gradient headline treatment on dark heroes */
-  background: linear-gradient(180deg, #ffffff 35%, #a1a1a6 100%);
+  background: linear-gradient(180deg, #ffffff 18%, #b8b8be 68%, #86868b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+  animation-delay: 60ms;
 }
 
 .sub {
-  margin: 6px 0 0;
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 32px;
-  letter-spacing: 0.196px;
-}
-
-.free-notice {
-  max-width: 660px;
-  margin: 22px auto 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: -0.22px;
-  text-wrap: balance;
-  background: linear-gradient(
-    90deg,
-    #ff6b6b 0%,
-    #ffb347 18%,
-    #ffe66d 34%,
-    #4ee4a6 50%,
-    #4facfe 66%,
-    #b388ff 84%,
-    #ff6b6b 100%
-  );
-  background-size: 220% 100%;
-  background-position: 0% 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-@keyframes rainbow-shift {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 220% 50%;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero .free-notice {
-    animation: rise 900ms var(--spring) 200ms both, rainbow-shift 8s linear infinite;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Promo grid — edge to edge, 12px white gutters, square corners.
-   Tile: centered stack (headline 40/44, avail. line, pill pair,
-   product image bleeding to the bottom edge). Height ~580-692px.
-   -------------------------------------------------------------------------- */
-.promo {
-  background: var(--white);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin: 0 12px 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 580px;
-  padding: 53px 40px 0;
-  background: var(--parchment);
-  overflow: hidden;
-  text-align: center;
-}
-
-/* Whole-tile click target, Apple's tile-link pattern.
-   The pill CTAs sit above it and stay primary. */
-.tile-link {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-/* Quiet checkerboard rhythm between the graphite tile tones */
-.tile:nth-child(even) {
-  background: var(--tile-alt);
-}
-
-/* Featured tile — full-width hero band (Apple homepage rhythm) */
-.tile--featured {
-  grid-column: 1 / -1;
-  min-height: 692px;
-  padding: 56px 40px 0;
-}
-
-.tile--featured h2 {
-  font-size: 56px;
-  line-height: 60px;
-  letter-spacing: -0.28px;
-}
-
-.tile--featured .shot {
-  height: min(46vw, 520px);
-  object-fit: cover;
-  object-position: center top;
-}
-
-.tile h2 {
-  margin: 0;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 44px;
-  letter-spacing: 0;
-}
-
-.meta {
-  margin: 8px 0 0;
+  margin: 14px 0 0;
   color: var(--ink-2);
-  font-size: 17px;
-  line-height: 25px;
-  letter-spacing: -0.374px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ctas {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  gap: 16px;
-  margin-top: 18px;
-}
-
-/* Compact pill pair: 36px tall, 8px 15px, 14px label, 980px radius */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 8px 15px;
-  border-radius: 980px;
-  font-size: 14px;
+  font-size: clamp(20px, 2.5vw, 28px);
   font-weight: 400;
-  line-height: 1.28572;
-  letter-spacing: -0.224px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 160ms var(--ease), color 160ms var(--ease),
-              border-color 160ms var(--ease), transform 100ms var(--ease);
-}
-
-.pill-primary {
-  background: var(--action);
-  color: #ffffff;
-}
-
-.pill-primary:hover {
-  background: var(--action-hover);
-}
-
-.pill-primary:active {
-  background: var(--action-active);
-  transform: scale(0.97);
-}
-
-.pill-secondary {
-  border: 1px solid var(--link);
-  color: var(--link);
-}
-
-.pill-secondary:hover {
-  color: #ffffff;
-  background: var(--link);
-}
-
-.pill-secondary:active {
-  transform: scale(0.97);
-}
-
-/* Large pill variant (hero): 44px tall, 11px 21px, 17px label */
-.pill-large {
-  min-height: 44px;
-  padding: 11px 21px;
-  font-size: 17px;
-  line-height: 20px;
-  letter-spacing: -0.374px;
-}
-
-.pill-large:active {
-  transform: scale(0.95);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  animation-delay: 140ms;
 }
 
 .hero-ctas {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 14px;
+  margin-top: 34px;
+  animation-delay: 220ms;
 }
 
-/* Skip link: hidden until focused */
-.skip-link {
+/* --------------------------------------------------------------------------
+   Bento showcase grid — precision rounded obsidian cards with studio light
+   -------------------------------------------------------------------------- */
+.promo {
+  background: var(--canvas);
+  padding: 0 18px 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  --tile-glow: rgba(41, 151, 255, 0.16);
+  --tile-accent: #7cc0ff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 580px;
+  padding: 48px 32px 0;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, var(--tile-glow) 0%, transparent 65%),
+    linear-gradient(180deg, #17171a 0%, #101012 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    var(--rim-top),
+    0 24px 64px -20px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  text-align: center;
+  transition:
+    border-color 420ms var(--ease-pro),
+    transform 420ms var(--ease-pro),
+    box-shadow 420ms var(--ease-pro);
+}
+
+/* Subject-tuned subtle studio rim lighting */
+.tile--science {
+  --tile-glow: rgba(48, 130, 255, 0.19);
+  --tile-accent: #6eb5ff;
+}
+
+.tile--ss {
+  --tile-glow: rgba(245, 165, 66, 0.14);
+  --tile-accent: #ffc278;
+}
+
+.tile--maths {
+  --tile-glow: rgba(154, 108, 255, 0.17);
+  --tile-accent: #c3a4ff;
+}
+
+.tile--gujarati {
+  --tile-glow: rgba(52, 211, 153, 0.15);
+  --tile-accent: #72e8be;
+}
+
+.tile:hover {
+  border-color: var(--border-hover);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 32px 80px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Whole-tile click target beneath interactive pill CTAs */
+.tile-link {
   position: absolute;
-  left: 16px;
-  top: -56px;
-  z-index: 30;
-  padding: 10px 18px;
+  inset: 0;
+  z-index: 1;
+}
+
+.tile-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--tile-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tile h2 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #ffffff 25%, #b8b8be 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.tile--featured {
+  grid-column: 1 / -1;
+  min-height: 680px;
+  padding: 58px 48px 0;
+}
+
+.tile--featured h2 {
+  font-size: 56px;
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+}
+
+.meta {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ctas {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Machined pills — Apple primary / frosted secondary
+   -------------------------------------------------------------------------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 18px;
   border-radius: 980px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--ease-pro),
+    border-color 200ms var(--ease-pro),
+    color 200ms var(--ease-pro),
+    box-shadow 240ms var(--ease-pro),
+    transform 160ms var(--ease-pro);
+}
+
+.pill-primary {
   background: var(--action);
   color: #ffffff;
-  font-size: 14px;
-  line-height: 1.28572;
-  letter-spacing: -0.224px;
-  text-decoration: none;
-  transition: top 160ms var(--ease);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 10px rgba(0, 113, 227, 0.28);
 }
 
-.skip-link:focus {
-  top: calc(72px + env(safe-area-inset-top, 0px));
+.pill-primary:hover {
+  background: var(--action-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 22px rgba(0, 113, 227, 0.45);
 }
 
-/* Product shot: the actual first page, full width, resting on the bottom edge */
+.pill-primary:active {
+  background: var(--action-active);
+  transform: scale(0.96);
+}
+
+.pill-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.pill-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.pill-secondary:active {
+  transform: scale(0.96);
+}
+
+.pill-large {
+  min-height: 44px;
+  padding: 11px 24px;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+/* --------------------------------------------------------------------------
+   Elevated macOS Preview document frame — tames white PDFs on dark obsidian
+   -------------------------------------------------------------------------- */
+.stage {
+  position: relative;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.doc-frame {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  border-radius: 16px 16px 0 0;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 -18px 60px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transition: transform 520ms var(--ease-pro), box-shadow 520ms var(--ease-pro);
+}
+
+.tile--featured .doc-frame {
+  max-width: 960px;
+  border-radius: 18px 18px 0 0;
+}
+
+.tile:hover .doc-frame {
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 -26px 76px -10px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+/* Subtle macOS Preview window chrome bar */
+.doc-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, rgba(44, 44, 48, 0.96) 0%, rgba(30, 30, 34, 0.96) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.doc-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.doc-dots i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 280ms var(--ease);
+}
+
+.tile:hover .doc-dots i:nth-child(1) {
+  background: #ff5f57;
+}
+
+.tile:hover .doc-dots i:nth-child(2) {
+  background: #febc2e;
+}
+
+.tile:hover .doc-dots i:nth-child(3) {
+  background: #28c840;
+}
+
+.doc-name {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
 .shot-wrap {
   display: block;
   width: 100%;
-  margin-top: auto;
-  padding-top: 36px;
+  background: #f2f2f4;
 }
 
 .shot {
   display: block;
   width: 100%;
   height: auto;
+  /* Slight softening prevents harsh halation against the dark obsidian card */
+  filter: brightness(0.95) contrast(1.015);
+}
+
+.tile--featured .shot {
+  max-height: 440px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.tile:not(.tile--featured) .shot {
+  height: 420px;
+  object-fit: cover;
+  object-position: center top;
 }
 
 /* --------------------------------------------------------------------------
-   Scroll-driven tile entrance — native CSS view timeline (Safari 19+),
-   the same mechanism Apple product pages use. Progressive enhancement:
-   browsers without it simply show the tiles statically.
+   Native CSS scroll-driven motion (progressive enhancement)
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     @keyframes tile-in {
       from {
-        opacity: 0;
-        transform: translateY(28px);
+        opacity: 0.35;
+        transform: translateY(24px);
       }
       to {
         opacity: 1;
@@ -496,41 +652,17 @@ h1 {
     .tile {
       animation: tile-in 1ms linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 75%;
+      animation-range: entry 0% entry 55%;
     }
   }
-}
 
-/* Featured imagery settles from a slight overscale as it enters */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    @keyframes feat-settle {
-      from {
-        transform: scale(1.05);
-      }
-      to {
-        transform: scale(1);
-      }
-    }
-
-    .tile--featured .shot {
-      transform-origin: center bottom;
-      animation: feat-settle 1ms linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-
-/* Floating nav deepens its glass fill as you scroll (native scroll timeline) */
-@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     @keyframes nav-fill {
       from {
-        background-color: rgba(22, 22, 23, 0.55);
+        background-color: rgba(20, 20, 22, 0.5);
       }
       to {
-        background-color: rgba(22, 22, 23, 0.88);
+        background-color: rgba(20, 20, 22, 0.88);
       }
     }
 
@@ -541,21 +673,37 @@ h1 {
       animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
+
+    @keyframes hero-drift {
+      to {
+        transform: translateY(-22px);
+        opacity: 0.32;
+      }
+    }
+
+    .hero-content {
+      animation-name: hero-drift;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 560px;
+    }
   }
 }
 
 /* --------------------------------------------------------------------------
-   Footer — parchment, legal 12/16, alpha-black text, container 980px
+   Footer — Apple dark legal footer
    -------------------------------------------------------------------------- */
 .footer {
-  background: var(--parchment);
+  background: var(--surface-footer);
   border-top: 1px solid var(--footer-rule);
 }
 
 .footer-inner {
   max-width: 980px;
   margin: 0 auto;
-  padding: 20px 22px max(24px, env(safe-area-inset-bottom, 0px));
+  padding: 24px 22px max(28px, env(safe-area-inset-bottom, 0px));
 }
 
 .footer p {
@@ -563,16 +711,14 @@ h1 {
   color: var(--footer-text);
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: -0.12px;
+  letter-spacing: -0.01em;
 }
 
-/* Numbered legal footnote, Apple style */
 .footnote {
   padding-bottom: 18px;
   border-bottom: 1px solid var(--footer-rule);
 }
 
-/* Directory columns */
 .footer-columns {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -587,7 +733,6 @@ h1 {
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
-  letter-spacing: -0.12px;
 }
 
 .footer-col ul {
@@ -602,26 +747,25 @@ h1 {
   padding: 3px 0;
   color: var(--footer-text);
   text-decoration: none;
+  transition: color 160ms var(--ease);
 }
 
 .footer-col a:hover {
   color: var(--footer-strong);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
-/* Legal row: copyright left, bar-separated links */
 .footer-legal {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 4px 0;
+  gap: 6px 0;
   padding-top: 14px;
 }
 
 .legal-links a {
   color: var(--footer-text);
   text-decoration: none;
+  transition: color 160ms var(--ease);
 }
 
 .legal-links a + a {
@@ -632,110 +776,102 @@ h1 {
 
 .legal-links a:hover {
   color: var(--footer-strong);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 /* --------------------------------------------------------------------------
-   Medium: 735px – 1068px  (Apple's exact type ramp step)
+   Medium: 735px – 1068px
    -------------------------------------------------------------------------- */
 @media (max-width: 1068px) {
-  h1 {
-    font-size: 56px;
-    line-height: 60px;
-    letter-spacing: -0.28px;
-  }
-
-  .sub {
-    font-size: 24px;
-    line-height: 28px;
-    letter-spacing: 0.216px;
-  }
-
   .hero {
-    min-height: 600px;
+    min-height: 540px;
+    padding: 112px 24px 72px;
   }
 
   .tile {
-    min-height: 520px;
-    padding: 48px 28px 0;
+    min-height: 500px;
+    padding: 44px 24px 0;
   }
 
   .tile h2 {
     font-size: 32px;
-    line-height: 36px;
-    letter-spacing: 0.128px;
   }
 
   .tile--featured {
-    min-height: 600px;
+    min-height: 580px;
+    padding: 50px 32px 0;
   }
 
   .tile--featured h2 {
-    font-size: 48px;
-    line-height: 52px;
-    letter-spacing: -0.144px;
+    font-size: 46px;
+  }
+
+  .tile--featured .shot {
+    max-height: 360px;
+  }
+
+  .tile:not(.tile--featured) .shot {
+    height: 340px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Small: <=734px (Apple's exact type ramp step, nav 48px, single column)
+   Small: <=734px
    -------------------------------------------------------------------------- */
 @media (max-width: 734px) {
-  .globalnav-inner {
-    height: 48px;
-  }
-
-  .globalnav-links {
-    gap: 12px;
+  .globalnav {
+    width: calc(100% - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 
   .globalnav-links a {
-    height: 48px;
+    padding: 0 11px;
+    font-size: 12.5px;
   }
 
   .hero {
     min-height: 0;
-    padding: 104px 22px 56px;
+    padding: 108px 20px 56px;
   }
 
-  h1 {
-    font-size: 40px;
-    line-height: 44px;
-    letter-spacing: 0;
-  }
-
-  .sub {
-    font-size: 21px;
-    line-height: 25px;
-    letter-spacing: 0.231px;
+  .promo {
+    padding: 0 12px 20px;
   }
 
   .grid {
     grid-template-columns: 1fr;
-    margin: 0 0 12px;
+    gap: 14px;
   }
 
-  .tile {
-    min-height: 0;
-    padding: 44px 24px 0;
-  }
-
-  .tile h2 {
-    font-size: 28px;
-    line-height: 32px;
-    letter-spacing: 0.196px;
-  }
-
+  .tile,
   .tile--featured {
     min-height: 0;
-    padding: 44px 24px 0;
+    padding: 40px 18px 0;
+    border-radius: 22px;
   }
 
+  .tile h2,
   .tile--featured h2 {
-    font-size: 32px;
-    line-height: 36px;
-    letter-spacing: 0.064px;
+    font-size: 30px;
+  }
+
+  .stage {
+    padding-top: 30px;
+  }
+
+  .doc-frame,
+  .tile--featured .doc-frame {
+    border-radius: 13px 13px 0 0;
+  }
+
+  .doc-bar {
+    height: 26px;
+  }
+
+  .tile--featured .shot {
+    max-height: 280px;
+  }
+
+  .tile:not(.tile--featured) .shot {
+    height: auto;
   }
 
   .footer-columns {
@@ -746,36 +882,64 @@ h1 {
   .footer-legal {
     flex-direction: column;
   }
-
 }
 
+/* --------------------------------------------------------------------------
+   Accessibility & material fallbacks
+   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .pill,
-  .globalnav-links a {
+  .mark,
+  .globalnav-links a,
+  .tile,
+  .doc-frame,
+  .doc-dots i {
     transition: none;
   }
 
-  .pill:active,
-  .pill-secondary:active {
+  .hero-content > * {
+    animation: none;
+  }
+
+  .tile:hover .doc-frame {
     transform: none;
   }
 
-  .hero > * {
+  .pill:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .globalnav {
+    background: #161618;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     animation: none;
   }
 }
 
-/* Dark only — there is no light theme. */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-2: #c7c7cc;
+    --border-subtle: rgba(255, 255, 255, 0.24);
+    --border-hover: rgba(255, 255, 255, 0.42);
+    --footer-text: rgba(255, 255, 255, 0.8);
+  }
 
-/* --------------------------------------------------------------------------
-   Forced colors (Windows High Contrast) — system-color pairings
-   -------------------------------------------------------------------------- */
+  .pill-secondary {
+    border-width: 1.5px;
+  }
+}
+
 @media (forced-colors: active) {
-  .globalnav {
+  .globalnav,
+  .tile,
+  .doc-frame {
     border: 1px solid CanvasText;
   }
 
@@ -797,107 +961,55 @@ h1 {
     color: LinkText;
   }
 
-  .tile {
-    border: 1px solid CanvasText;
+  h1,
+  .tile h2 {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
   }
 
   a:focus-visible {
     outline-color: Highlight;
   }
-
-  .free-notice {
-    background: none;
-    color: CanvasText;
-    -webkit-text-fill-color: CanvasText;
-  }
-}
-
-/* Hero drifts up and fades as you scroll away (native scroll timeline) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    @keyframes hero-drift {
-      to {
-        transform: translateY(-24px);
-        opacity: 0.3;
-      }
-    }
-
-    .hero {
-      animation-name: hero-drift;
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 600px;
-    }
-  }
-}
-
-/* Reduced transparency: the glass nav goes solid, blur off */
-@media (prefers-reduced-transparency: reduce) {
-  .globalnav {
-    background: #161617;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    animation: none;
-  }
-}
-
-/* Increased contrast: lift the quiet tones, strengthen edges */
-@media (prefers-contrast: more) {
-  :root {
-    --ink-2: #a1a1a6;
-    --ink-3: #a1a1a6;
-    --footer-text: rgba(255, 255, 255, 0.78);
-  }
-
-  .pill-secondary {
-    border-width: 2px;
-  }
-
-  .tile {
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  }
 }
 
 /* --------------------------------------------------------------------------
-   Print — paper output without the stage chrome
+   Print
    -------------------------------------------------------------------------- */
 @media print {
   .globalnav,
-  .skip-link,
+  .hero-glow,
   .hero-ctas,
   .ctas,
-  .footer {
+  .skip-link,
+  .doc-bar {
     display: none;
   }
 
-  body {
+  body,
+  .hero,
+  .promo,
+  .tile,
+  .footer {
     background: #ffffff;
     color: #111111;
+    border: none;
+    box-shadow: none;
   }
 
   h1,
-  .free-notice {
+  .tile h2 {
     background: none;
     color: #111111;
     -webkit-text-fill-color: #111111;
-  }
-
-  .hero {
-    background: #ffffff;
+    filter: none;
   }
 
   .tile {
-    background: #ffffff;
     break-inside: avoid;
   }
 
-  .tile:nth-child(even) {
-    background: #ffffff;
-  }
-
-  .meta {
-    color: #555555;
+  .shot {
+    filter: none;
   }
 }
